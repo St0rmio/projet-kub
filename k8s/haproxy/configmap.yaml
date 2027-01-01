@@ -1,0 +1,35 @@
+apiVersion: v1
+data:
+  haproxy.cfg: |+
+    global
+        log stdout format raw local0
+
+    defaults
+        mode http
+        log global
+        option httplog
+        timeout connect 5s
+        timeout client 30s
+        timeout server 30s
+
+    resolvers kubernetes
+        parse-resolv-conf
+        hold valid 10s
+
+    frontend http_front
+        bind :80
+        default_backend web_servers
+
+    backend web_servers
+        option httpchk GET /
+        http-check expect status 200
+        default-server inter 2s fall 3 rise 2
+        balance roundrobin
+        server-template web 10 web-headless.projet-http.svc.cluster.local:80 check resolvers kubernetes init-addr none
+
+
+
+kind: ConfigMap
+metadata:
+  name: haproxy-config
+  namespace: projet-http
