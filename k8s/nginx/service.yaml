@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-svc
+  namespace: projet-http
+
+spec:
+  type: NodePort
+
+  selector:
+    role: proxy
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080
