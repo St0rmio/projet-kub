@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: haproxy
+  namespace: projet-http
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: haproxy
+  template:
+    metadata:
+      labels:
+        app: haproxy
+        role: load-balancer
+    spec:
+      containers:
+        - name: haproxy
+          image: haproxy:3.2
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: haproxy-config-volume
+              mountPath: /usr/local/etc/haproxy/
+              readOnly: true
+      volumes:
+        - name: haproxy-config-volume
+          configMap:
+            name: haproxy-config
